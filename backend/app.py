@@ -2,12 +2,18 @@
 from pathlib import Path
 
 from flask import Flask, jsonify, request
+from sqlalchemy.engine import URL
 
 from models import Project, Task, db
 
+BASE_DIR = Path(__file__).resolve().parent
+DB_PATH = BASE_DIR / "instance" / "taskflow.db"
+DB_PATH.parent.mkdir(exist_ok=True)
+
 app = Flask(__name__)
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///taskflow.db"
+app.config["SQLALCHEMY_DATABASE_URI"] = URL.create("sqlite", database=str(DB_PATH))
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+app.json.ensure_ascii = False  # русские буквы в ответе без \u-кодов
 db.init_app(app)
 
 ALLOWED_STATUSES = {"open", "in_progress", "done"}
