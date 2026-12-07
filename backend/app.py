@@ -1,4 +1,6 @@
 # учебная версия API: CRUD задач
+import logging
+import os
 from pathlib import Path
 
 from flask import Flask, jsonify, request
@@ -11,6 +13,15 @@ BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "instance" / "taskflow.db"
 DB_PATH.parent.mkdir(exist_ok=True)
 
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(message)s",
+    handlers=[
+        logging.FileHandler(BASE_DIR / "app.log", encoding="utf-8"),
+        logging.StreamHandler(),
+    ],
+)
+
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = URL.create("sqlite", database=str(DB_PATH))
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
@@ -18,6 +29,19 @@ app.json.ensure_ascii = False  # русские буквы в ответе бе�
 db.init_app(app)
 bcrypt.init_app(app)
 app.register_blueprint(auth_bp)
+app.logger.info("TaskFlow started")
+
+
+@app.errorhandler(404)
+def not_found(error):
+    return jsonify({"error": "not found"}), 404
+
+
+@app.errorhandler(500)
+def server_error(error):
+    app.logger.exception("Unhandled server error")
+    return jsonify({"error": "internal server error"}), 500
+
 
 ALLOWED_STATUSES = {"open", "in_progress", "done"}
 
@@ -177,4 +201,4 @@ def get_comments(task_id):
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=os.getenv("FLASK_DEBUG") == "1")
