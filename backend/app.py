@@ -4,6 +4,7 @@ from pathlib import Path
 from flask import Flask, jsonify, request
 from sqlalchemy.engine import URL
 
+from auth import auth_bp, bcrypt
 from models import Comment, Project, Task, db
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -15,6 +16,8 @@ app.config["SQLALCHEMY_DATABASE_URI"] = URL.create("sqlite", database=str(DB_PAT
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.json.ensure_ascii = False  # русские буквы в ответе без \u-кодов
 db.init_app(app)
+bcrypt.init_app(app)
+app.register_blueprint(auth_bp)
 
 ALLOWED_STATUSES = {"open", "in_progress", "done"}
 
