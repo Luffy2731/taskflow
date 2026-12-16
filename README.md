@@ -1,82 +1,72 @@
-# TaskFlow — REST API менеджера задач
+# TaskFlow
 
-![Python](https://img.shields.io/badge/python-3.11%2B-blue.svg)
-![License](https://img.shields.io/badge/license-MIT-green.svg)
+[![CI](https://github.com/Luffy2731/taskflow/actions/workflows/ci.yml/badge.svg)](https://github.com/Luffy2731/taskflow/actions/workflows/ci.yml)
 
-TaskFlow — учебный REST API для управления проектами и задачами. Пользователи создают проекты, ставят в них задачи с исполнителем, статусом, приоритетом и сроком и обсуждают задачи в комментариях.
+## О проекте
 
-## Стек технологий
+TaskFlow — учебный REST API на Flask для учёта проектов и задач. Данные хранятся в SQLite, работа с базой идёт через Flask-SQLAlchemy.
 
-- **Язык:** Python 3.11+
-- **Фреймворк:** Flask
-- **ORM:** SQLAlchemy
-- **База данных:** SQLite
+Документация опубликована на сайте: https://luffy2731.github.io/taskflow/
 
-## Установка и запуск
+## Возможности
 
-1. Перейдите в папку проекта:
+- задачи: список, создание, просмотр, изменение и удаление;
+- проекты и список задач конкретного проекта;
+- комментарии к задаче;
+- регистрация и вход, пароли хранятся только в виде bcrypt-хеша;
+- ответы об ошибках в JSON и журнал `backend/app.log`.
+
+## Установка
+
+Нужен Python 3.10 или новее.
+
 ```bash
+git clone https://github.com/Luffy2731/taskflow.git
 cd taskflow
+python -m venv venv
 ```
-2. Создайте виртуальное окружение и установите зависимости одной командой:
+
+Активируйте окружение и поставьте зависимости:
+
 ```bash
-./setup.sh
-```
-3. Запустите приложение:
-```bash
-# Windows, Git Bash
-venv/Scripts/python.exe backend/app.py
+# Windows (cmd)
+venv\Scripts\activate
 # Linux или macOS
-venv/bin/python backend/app.py
+source venv/bin/activate
+
+python -m pip install -r requirements.txt
 ```
 
-После запуска список задач доступен по адресу http://127.0.0.1:5000/tasks.
+## Запуск
 
-> База данных подключается в лабораторной работе № 8. Схема таблиц уже лежит в файле `backend/schema.sql`.
+```bash
+python backend/seed.py   # учебные проекты и задачи, один раз
+python backend/app.py    # сервер на http://127.0.0.1:5000
+```
 
-## Документация API
+Проверка: откройте в браузере http://127.0.0.1:5000/tasks. Режим отладки Flask включается переменной окружения `FLASK_DEBUG=1`.
 
-Все эндпоинты, тела запросов и примеры ответов описаны в файле [docs/API.md](docs/API.md).
+## API
 
-Основные эндпоинты:
+Все маршруты, тела запросов и коды ответов описаны в [docs/API.md](docs/API.md). Готовые запросы для Postman лежат в `docs/TaskFlow.postman_collection.json`.
 
-| Метод | URL | Описание |
-|---|---|---|
-| POST | `/auth/register` | регистрация |
-| POST | `/auth/login` | вход и получение токена |
-| GET | `/tasks` | список задач |
-| POST | `/tasks` | создание задачи |
-| GET | `/tasks/{id}` | одна задача |
-| PUT | `/tasks/{id}` | изменение задачи |
-| DELETE | `/tasks/{id}` | удаление задачи |
+## CI
 
-## Структура проекта
+При каждом push и Pull Request GitHub Actions устанавливает зависимости, проверяет синтаксис (`compileall`) и стиль кода (`flake8`). Результаты запусков: [вкладка Actions](https://github.com/Luffy2731/taskflow/actions).
+
+## Структура
 
 ```
 taskflow/
-├── backend/          # серверная часть
-│   ├── app.py        # Flask-приложение, маршрут GET /tasks
-│   ├── config.py     # настройки (будут заполнены позже)
-│   ├── models.py     # модели данных (ЛР № 8)
-│   ├── routes.py     # маршруты API (ЛР № 9)
-│   ├── schema.sql    # схема базы данных SQLite
-│   └── example.py    # пример функции с docstring
-├── frontend/         # клиентская часть (ЛР № 16)
-├── docs/             # документация
-│   ├── API.md        # описание эндпоинтов
-│   ├── example.yaml  # пример данных в YAML
-│   └── example.xml   # пример данных в XML
-├── tests/            # тесты (ЛР № 15)
-├── setup.sh          # создание venv и установка зависимостей
-├── requirements.txt  # зависимости Python
-├── CHANGELOG.md      # история версий
-└── README.md         # этот файл
+├── backend/
+│   ├── app.py        # приложение Flask и маршруты задач, проектов, комментариев
+│   ├── auth.py       # регистрация и вход (Blueprint /auth)
+│   ├── models.py     # модели Project, Task, Comment, User
+│   ├── schema.sql    # триггер updated_at
+│   └── seed.py       # учебные данные
+├── docs/             # сайт документации (GitHub Pages)
+├── .github/workflows/ci.yml
+└── requirements.txt
 ```
 
-## История версий
-
-См. [CHANGELOG.md](CHANGELOG.md).
-
-## Лицензия
-
-Проект распространяется под лицензией MIT.
+История изменений: [CHANGELOG.md](CHANGELOG.md).
